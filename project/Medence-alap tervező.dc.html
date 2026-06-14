@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#efe9dd;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#1b2733;-webkit-font-smoothing:antialiased}
+::selection{background:#c4892f;color:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:#ded6c3;outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#15607a;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#15607a;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+input[type=number]{font-family:'IBM Plex Mono',monospace}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{opacity:.4}
+.med-svg svg{display:block;width:100%;height:auto}
+</style>
+</helmet>
+<div style="min-height:100vh;background:radial-gradient(1200px 600px at 70% -10%, #f6f1e6 0%, #efe9dd 55%)">
+
+  <header style="max-width:1320px;margin:0 auto;padding:30px 24px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <div style="width:54px;height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#0e2a44;border-radius:14px;box-shadow:0 6px 18px rgba(14,42,68,.28)">
+      <svg width="34" height="34" viewBox="0 0 34 34"><polygon points="17,3 27,7.1 31,17 27,26.9 17,31 7,26.9 3,17 7,7.1" fill="none" stroke="#86d2ff" stroke-width="1.6"/><circle cx="17" cy="17" r="8.4" fill="none" stroke="#ffd083" stroke-width="1.6"/></svg>
+    </div>
+    <div style="flex:1 1 auto;min-width:240px">
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.5px;color:#16242f">Medence-alap tervező</h1>
+      <p style="margin:4px 0 0;font-size:14px;color:#5d6b78">Sík, homokágyas keret méretezése kerti medencéhez — anyagszükséglet, műszaki rajz és építési útmutató</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="background:#fff;border:1px solid #e3dac6;border-radius:10px;padding:8px 14px"><div style="font-size:11px;color:#8a93a0;text-transform:uppercase;letter-spacing:.5px">Medence</div><div style="font-family:'IBM Plex Mono';font-weight:600;font-size:15px">Ø {{ poolDiameter }} cm</div></div>
+      <div style="background:#fff;border:1px solid #e3dac6;border-radius:10px;padding:8px 14px"><div style="font-size:11px;color:#8a93a0;text-transform:uppercase;letter-spacing:.5px">Keret forma</div><div style="font-family:'IBM Plex Mono';font-weight:600;font-size:15px">{{ shapeLabel }}</div></div>
+    </div>
+  </header>
+
+  <div style="display:flex;gap:24px;align-items:flex-start;max-width:1320px;margin:0 auto;padding:8px 24px 72px;flex-wrap:wrap">
+
+    <!-- ===== CONTROLS ===== -->
+    <aside style="flex:1 1 320px;max-width:384px;position:sticky;top:16px;background:#fff;border:1px solid #e6ddc9;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(40,30,10,.06)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+        <span style="width:7px;height:18px;background:#15607a;border-radius:3px"></span>
+        <h2 style="margin:0;font-family:'Space Grotesk';font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.6px">Paraméterek</h2>
+      </div>
+
+      <label style="display:block;font-weight:600;font-size:13px;margin-bottom:8px;color:#3a4753">Keret alakja</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px">
+        <sc-for list="{{ shapeOptions }}" as="s" hint-placeholder-count="4">
+          <button onClick="{{ s.onClick }}" style="{{ s.style }}">{{ s.iconEl }}<span style="font-size:13px;font-weight:600">{{ s.label }}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+          <label style="font-weight:600;font-size:14px;color:#3a4753">Medence átmérője (Ø)</label>
+          <div style="display:flex;align-items:center;gap:5px"><input type="number" value="{{ poolDiameter }}" onInput="{{ onDiameter }}" style="width:66px;padding:5px 7px;border:1px solid #d6cdb8;border-radius:7px;text-align:right;font-size:14px;color:#15607a;font-weight:600"><span style="font-size:12px;color:#7a8590">cm</span></div>
+        </div>
+        <input type="range" min="120" max="600" step="2" value="{{ poolDiameter }}" onInput="{{ onDiameter }}">
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+          <label style="font-weight:600;font-size:14px;color:#3a4753">Ráhagyás körben</label>
+          <div style="display:flex;align-items:center;gap:5px"><input type="number" value="{{ margin }}" onInput="{{ onMargin }}" style="width:66px;padding:5px 7px;border:1px solid #d6cdb8;border-radius:7px;text-align:right;font-size:14px;color:#15607a;font-weight:600"><span style="font-size:12px;color:#7a8590">cm</span></div>
+        </div>
+        <input type="range" min="0" max="80" step="1" value="{{ margin }}" onInput="{{ onMargin }}">
+        <p style="margin:7px 0 0;font-size:12px;color:#8a93a0">A medence pereme és a keret belső éle közötti legkisebb távolság.</p>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+          <label style="font-weight:600;font-size:14px;color:#3a4753">Keret magassága (homokréteg)</label>
+          <div style="display:flex;align-items:center;gap:5px"><input type="number" value="{{ frameHeight }}" onInput="{{ onHeight }}" style="width:66px;padding:5px 7px;border:1px solid #d6cdb8;border-radius:7px;text-align:right;font-size:14px;color:#15607a;font-weight:600"><span style="font-size:12px;color:#7a8590">cm</span></div>
+        </div>
+        <input type="range" min="3" max="20" step="1" value="{{ frameHeight }}" onInput="{{ onHeight }}">
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+          <label style="font-weight:600;font-size:14px;color:#3a4753">Tartólábak száma</label>
+          <div style="display:flex;align-items:center;gap:5px"><input type="number" value="{{ numLegs }}" onInput="{{ onLegs }}" style="width:66px;padding:5px 7px;border:1px solid #d6cdb8;border-radius:7px;text-align:right;font-size:14px;color:#15607a;font-weight:600"><span style="font-size:12px;color:#7a8590">db</span></div>
+        </div>
+        <input type="range" min="6" max="28" step="1" value="{{ numLegs }}" onInput="{{ onLegs }}">
+      </div>
+
+      <details style="border-top:1px dashed #e0d7c2;padding-top:14px">
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;color:#5d6b78;list-style:none">⚙︎ Haladó — léc vastagsága</summary>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <label style="font-weight:600;font-size:14px;color:#3a4753">Léc vastagsága</label>
+            <div style="display:flex;align-items:center;gap:5px"><input type="number" value="{{ boardThickness }}" onInput="{{ onThickness }}" step="0.5" style="width:66px;padding:5px 7px;border:1px solid #d6cdb8;border-radius:7px;text-align:right;font-size:14px;color:#15607a;font-weight:600"><span style="font-size:12px;color:#7a8590">cm</span></div>
+          </div>
+          <input type="range" min="1.5" max="6" step="0.5" value="{{ boardThickness }}" onInput="{{ onThickness }}">
+        </div>
+      </details>
+    </aside>
+
+    <!-- ===== RESULTS + DRAWINGS ===== -->
+    <main style="flex:3 1 560px;min-width:320px;display:flex;flex-direction:column;gap:26px">
+
+      <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <h2 style="margin:0;font-family:'Space Grotesk';font-size:20px;font-weight:700;color:#16242f">Anyagszükséglet</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;background:#0e2a44;color:#cfe6f5;padding:5px 11px;border-radius:20px;font-family:'IBM Plex Mono'">Keret: {{ frameSizeTxt }}</span>
+            <span style="font-size:12px;background:#15607a;color:#dff0f7;padding:5px 11px;border-radius:20px;font-family:'IBM Plex Mono'">Alap: {{ frameAreaTxt }}</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">
+          <sc-for list="{{ results }}" as="r" hint-placeholder-count="6">
+            <div style="{{ r.cardStyle }}">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">{{ r.iconEl }}<span style="font-size:13px;font-weight:600;color:#46535f">{{ r.name }}</span></div>
+              <div style="display:flex;align-items:baseline;gap:5px"><span style="font-size:30px;font-weight:700;font-family:'IBM Plex Mono';color:#16242f;line-height:1">{{ r.value }}</span><span style="font-size:14px;font-weight:600;color:#7a8590">{{ r.unit }}</span></div>
+              <div style="font-size:12px;color:#7a8590;margin-top:9px;line-height:1.45">{{ r.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="background:#fff;border:1px solid #e6ddc9;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,10,.06)">
+        <div style="display:flex;align-items:center;gap:9px;padding:16px 20px;border-bottom:1px solid #eee4d2">
+          <span style="width:7px;height:18px;background:#0e2a44;border-radius:3px"></span>
+          <h2 style="margin:0;font-family:'Space Grotesk';font-size:17px;font-weight:600">Felülnézeti műszaki rajz</h2>
+        </div>
+        <div class="med-svg" style="padding:14px 14px 6px">{{ topView }}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1px;background:#eee4d2;border-top:1px solid #eee4d2">
+          <sc-for list="{{ specs }}" as="sp" hint-placeholder-count="8">
+            <div style="background:#fff;padding:11px 16px">
+              <div style="font-size:11px;color:#8a93a0;text-transform:uppercase;letter-spacing:.4px">{{ sp.label }}</div>
+              <div style="font-family:'IBM Plex Mono';font-weight:600;font-size:15px;color:#16242f;margin-top:3px">{{ sp.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+        <section style="background:#fff;border:1px solid #e6ddc9;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,10,.06)">
+          <div style="display:flex;align-items:center;gap:9px;padding:16px 20px;border-bottom:1px solid #eee4d2">
+            <span style="width:7px;height:18px;background:#b07a2e;border-radius:3px"></span>
+            <h2 style="margin:0;font-family:'Space Grotesk';font-size:16px;font-weight:600">Sarokrészlet — gérvágás</h2>
+          </div>
+          <div class="med-svg" style="padding:14px">{{ cornerView }}</div>
+        </section>
+        <section style="background:#fff;border:1px solid #e6ddc9;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,10,.06)">
+          <div style="display:flex;align-items:center;gap:9px;padding:16px 20px;border-bottom:1px solid #eee4d2">
+            <span style="width:7px;height:18px;background:#2e8b6b;border-radius:3px"></span>
+            <h2 style="margin:0;font-family:'Space Grotesk';font-size:16px;font-weight:600">Rétegrend — keresztmetszet</h2>
+          </div>
+          <div class="med-svg" style="padding:14px">{{ crossView }}</div>
+        </section>
+      </div>
+
+      <section style="background:#fff;border:1px solid #e6ddc9;border-radius:18px;padding:22px 24px;box-shadow:0 10px 30px rgba(40,30,10,.06)">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:18px">
+          <span style="width:7px;height:18px;background:#15607a;border-radius:3px"></span>
+          <h2 style="margin:0;font-family:'Space Grotesk';font-size:18px;font-weight:700">Építési útmutató — lépésről lépésre</h2>
+        </div>
+        <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">01</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Terület kijelölése</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Mérd ki a <b>{{ frameSizeTxt }}</b> helyigényt, tisztítsd meg a fűtől, gyökerektől, kövektől, majd durván egyengesd el a talajt. A felület legyen közel sík.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">02</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Lécek méretre vágása</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Vágj <b>{{ nTxt }} db</b> lécet, egyenként <b>{{ sOuterTxt }} cm</b> hosszan. A végeket vágd <b>{{ miterTxt }}</b> gérszögben (lásd a Sarokrészlet ábrát) — így az elemek pontosan záródnak.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">03</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Keret összeállítása</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Illeszd össze a gérvágott végeket {{ shapeLabel }} alakzattá, és rögzítsd a sarkokat kívülről csavarral vagy sarokvassal. Ellenőrizd a szimmetriát átlóméréssel.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">04</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Vízszintezés</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Helyezd a keretet a helyére, és állítsd <b>pontosan vízszintbe</b> (vízmérték vagy forgólézer). Kívülről verj le cövekeket a keret mellé, hogy ne mozduljon el.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">05</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Fólia bélelés</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Terítsd ki a talajfóliát a keret aljára, és hajtsd fel az oldalfalakra. A keret pereme alá is érjen ki, hogy a homok ne mosódjon, ne folyjon ki alulról.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">06</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Homok behordása</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Töltsd be a <b>~{{ sandVolTxt }} m³</b> homokot, és terítsd el egyenletesen a keret teljes belsejében.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">07</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Tömörítés és lehúzás</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Locsold be a homokot, majd tömörítsd (lapvibrátor vagy kézi döngölő). Egy egyenes léccel a keret felső éléhez húzd le tökéletesen síkra.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">08</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Vízszint ellenőrzése</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">A tömörített homok teteje legyen tükörsima és vízszintes — ez a legfontosabb lépés a medence stabilitásához.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #f1ead9"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">09</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Filc terítése</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Fektesd a filcet / geotextíliát a tömörített homokra, a medence teljes alapterületére — ez védi a medence alját.</p></div></li>
+          <li style="display:flex;gap:16px;padding:14px 0"><span style="flex:0 0 34px;width:34px;height:34px;background:#0e2a44;color:#86d2ff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600">10</span><div><h3 style="margin:0 0 3px;font-size:15px;font-weight:600;color:#16242f">Medence és lábak</h3><p style="margin:0;font-size:14px;color:#5d6b78;line-height:1.55">Teregesd ki a medencét, a <b>{{ numLegs }} tartóláb</b> alá tegyél <b>{{ padTxt }}</b> deszka alátéteket (hogy ne süppedjenek be), majd kezdd a fokozatos feltöltést, közben igazítva.</p></div></li>
+        </ol>
+      </section>
+
+      <section style="background:#0e2a44;border-radius:18px;padding:22px 24px;color:#cfe0ee">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+          <span style="width:7px;height:18px;background:#ffd083;border-radius:3px"></span>
+          <h2 style="margin:0;font-family:'Space Grotesk';font-size:16px;font-weight:600;color:#eaf4ff">Számítási feltételezések</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;font-size:13px;line-height:1.55">
+          <div><b style="color:#ffd083">Homok</b><br>Tömörített térfogat × 1,2 (lazulás) ≈ kb. 1500 kg/m³. A keret a teljes magasságig homokkal töltve.</div>
+          <div><b style="color:#ffd083">Léc</b><br>Külső oldalhossz a gérvágáshoz, a megadott lécvastagsággal. Ajánlott 3 m-es szálakból kiszabni.</div>
+          <div><b style="color:#ffd083">Fólia</b><br>Keret alapterülete + oldalfalak, +15% átfedés/hulladék. Erős talajtakaró / építési fólia.</div>
+          <div><b style="color:#ffd083">Filc</b><br>A medence alapterülete +10 cm sugarú ráhagyás, +10% hulladék.</div>
+          <div><b style="color:#ffd083">Ráhagyás</b><br>A keret belső éle mindenhol legalább ennyivel nagyobb a medencénél (az oldalak közepén mérve).</div>
+          <div><b style="color:#ffd083">Megjegyzés</b><br>A számok tervezési becslések — vásárláskor számolj kb. 10% tartalékkal.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <footer style="max-width:1320px;margin:0 auto;padding:0 24px 40px;font-size:12px;color:#9aa2ad">Medence-alap tervező · minden méret cm-ben · a rajzok a megadott paraméterek alapján élőben frissülnek</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { poolDiameter:310, margin:20, frameHeight:5, boardThickness:2.5, numLegs:16, shape:'octagon' };
+
+  shapes(){ return [
+    {key:'square',n:4,label:'Négyzet'},
+    {key:'hexagon',n:6,label:'Hatszög'},
+    {key:'octagon',n:8,label:'Nyolcszög'},
+    {key:'dodecagon',n:12,label:'12-szög'},
+  ]; }
+
+  fmt(x,d){ d=(d==null?1:d); const v=isFinite(x)?x:0; return Number(v).toLocaleString('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  num(e){ const v=parseFloat(e.target.value); return isNaN(v)?0:v; }
+  clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  geom(){
+    const s=this.state;
+    const n=(this.shapes().find(x=>x.key===s.shape)||{n:8}).n;
+    const D=this.clamp(s.poolDiameter||0,80,800);
+    const m=this.clamp(s.margin||0,0,150);
+    const h=this.clamp(s.frameHeight||0,2,40);
+    const t=this.clamp(s.boardThickness||0,1,8);
+    const R=D/2;
+    const aIn=R+m, aOut=aIn+t;
+    const piN=Math.PI/n, tanP=Math.tan(piN), cosP=Math.cos(piN);
+    const sInner=2*aIn*tanP, sOuter=2*aOut*tanP;
+    const innerPerim=n*sInner;
+    const innerArea=n*aIn*aIn*tanP;
+    const innerCirc=aIn/cosP, outerCirc=aOut/cosP;
+    const miterDeg=180/n, interiorDeg=(n-2)*180/n;
+    const sa=-90-180/n;
+    const pts=(c)=>{const a=[];for(let k=0;k<n;k++){const an=(sa+k*360/n)*Math.PI/180;a.push([c*Math.cos(an),c*Math.sin(an)]);}return a;};
+    const outerPts=pts(outerCirc), innerPts=pts(innerCirc);
+    const xs=outerPts.map(p=>p[0]), ys=outerPts.map(p=>p[1]);
+    const bboxW=Math.max(...xs)-Math.min(...xs), bboxH=Math.max(...ys)-Math.min(...ys);
+    return {n,D,m,h,t,R,aIn,aOut,sInner,sOuter,innerPerim,innerArea,innerCirc,outerCirc,miterDeg,interiorDeg,sa,outerPts,innerPts,bboxW,bboxH};
+  }
+
+  fit(pts,W,H,pad){
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    const bw=(maxx-minx)||1, bh=(maxy-miny)||1;
+    const sc=Math.min((W-2*pad)/bw,(H-2*pad)/bh);
+    const ox=(W-bw*sc)/2-minx*sc, oy=(H-bh*sc)/2-miny*sc;
+    return {sc,tx:(x)=>ox+x*sc,ty:(y)=>oy+y*sc};
+  }
+
+  el(svg,key){ return React.createElement('div',{key,style:{width:'100%'},dangerouslySetInnerHTML:{__html:svg}}); }
+
+  // ---------- TOP VIEW ----------
+  buildTop(g){
+    const W=760,H=620,pad=104;
+    const sc=Math.min((W-2*pad)/g.bboxW,(H-2*pad)/g.bboxH);
+    const cx=W/2,cy=H/2;
+    const T=(p)=>[cx+p[0]*sc,cy+p[1]*sc];
+    const outer=g.outerPts.map(T), inner=g.innerPts.map(T);
+    const pp=(ps)=>'M'+ps.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+' Z';
+    const Rp=g.R*sc, aInp=g.aIn*sc;
+    const topY=cy-(g.bboxH/2)*sc, botY=cy+(g.bboxH/2)*sc;
+    const leftX=cx-(g.bboxW/2)*sc, rightX=cx+(g.bboxW/2)*sc;
+    const e0=outer[0],e1=outer[1];
+    const f=this.fmt.bind(this);
+    const dim='#ffd083', ink='#dcefff';
+    // leg ticks
+    let legs='';
+    for(let i=0;i<this.clamp(this.state.numLegs,4,40);i++){const a=(i/this.clamp(this.state.numLegs,4,40))*Math.PI*2-Math.PI/2;const lx=cx+Math.cos(a)*Rp,ly=cy+Math.sin(a)*Rp;legs+=`<rect x="${(lx-2.6).toFixed(1)}" y="${(ly-2.6).toFixed(1)}" width="5.2" height="5.2" rx="1" transform="rotate(${(a*180/Math.PI).toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})" fill="#ffd083" opacity="0.9"/>`;}
+    return `<svg viewBox="0 0 ${W} ${H}" font-family="'IBM Plex Mono',monospace">
+    <defs>
+      <pattern id="grd" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0 L0 0 0 28" fill="none" stroke="rgba(125,175,225,.13)" stroke-width="1"/></pattern>
+      <marker id="arT" markerWidth="11" markerHeight="11" refX="8" refY="3.2" orient="auto-start-reverse"><path d="M0 0 L8 3.2 L0 6.4 Z" fill="${dim}"/></marker>
+    </defs>
+    <rect width="${W}" height="${H}" rx="12" fill="#0e2a44"/>
+    <rect width="${W}" height="${H}" rx="12" fill="url(#grd)"/>
+    <text x="22" y="34" fill="#8fb8d6" font-size="13" letter-spacing="1.5">FELÜLNÉZET · LÉPTÉK NÉLKÜL · MÉRETEK cm-BEN</text>
+    <path d="${pp(outer)}" fill="rgba(184,138,78,.42)" stroke="#86d2ff" stroke-width="2.2"/>
+    <path d="${pp(inner)}" fill="rgba(226,200,140,.20)" stroke="#86d2ff" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <circle cx="${cx}" cy="${cy}" r="${Rp.toFixed(1)}" fill="rgba(120,200,240,.26)" stroke="#cdeeff" stroke-width="2"/>
+    ${legs}
+    <line x1="${cx-7}" y1="${cy}" x2="${cx+7}" y2="${cy}" stroke="#cdeeff" stroke-width="1.2"/>
+    <line x1="${cx}" y1="${cy-7}" x2="${cx}" y2="${cy+7}" stroke="#cdeeff" stroke-width="1.2"/>
+    <!-- pool diameter -->
+    <line x1="${(cx-Rp).toFixed(1)}" y1="${cy}" x2="${(cx+Rp).toFixed(1)}" y2="${cy}" stroke="${dim}" stroke-width="1.4" marker-start="url(#arT)" marker-end="url(#arT)"/>
+    <g><rect x="${(cx-46).toFixed(1)}" y="${(cy-22).toFixed(1)}" width="92" height="20" rx="5" fill="#0e2a44"/><text x="${cx}" y="${(cy-7.5).toFixed(1)}" fill="${ink}" font-size="14" font-weight="600" text-anchor="middle">Ø ${f(g.D,0)}</text></g>
+    <!-- margin top -->
+    <line x1="${cx}" y1="${(cy-Rp).toFixed(1)}" x2="${cx}" y2="${(cy-aInp).toFixed(1)}" stroke="${dim}" stroke-width="1.3" marker-start="url(#arT)" marker-end="url(#arT)"/>
+    <text x="${(cx+9).toFixed(1)}" y="${(cy-(Rp+aInp)/2+4).toFixed(1)}" fill="${dim}" font-size="12.5">${f(g.m,0)}</text>
+    <!-- side length on top edge -->
+    <line x1="${e0[0].toFixed(1)}" y1="${(topY-30).toFixed(1)}" x2="${e1[0].toFixed(1)}" y2="${(topY-30).toFixed(1)}" stroke="${dim}" stroke-width="1.2" marker-start="url(#arT)" marker-end="url(#arT)"/>
+    <line x1="${e0[0].toFixed(1)}" y1="${topY.toFixed(1)}" x2="${e0[0].toFixed(1)}" y2="${(topY-34).toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <line x1="${e1[0].toFixed(1)}" y1="${topY.toFixed(1)}" x2="${e1[0].toFixed(1)}" y2="${(topY-34).toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <text x="${cx}" y="${(topY-37).toFixed(1)}" fill="${ink}" font-size="12.5" text-anchor="middle">oldal ${f(g.sOuter,1)}</text>
+    <!-- overall width bottom -->
+    <line x1="${leftX.toFixed(1)}" y1="${botY.toFixed(1)}" x2="${leftX.toFixed(1)}" y2="${(botY+50).toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <line x1="${rightX.toFixed(1)}" y1="${botY.toFixed(1)}" x2="${rightX.toFixed(1)}" y2="${(botY+50).toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <line x1="${leftX.toFixed(1)}" y1="${(botY+44).toFixed(1)}" x2="${rightX.toFixed(1)}" y2="${(botY+44).toFixed(1)}" stroke="${dim}" stroke-width="1.3" marker-start="url(#arT)" marker-end="url(#arT)"/>
+    <g><rect x="${(cx-44).toFixed(1)}" y="${(botY+34).toFixed(1)}" width="88" height="20" rx="5" fill="#0e2a44"/><text x="${cx}" y="${(botY+48).toFixed(1)}" fill="${ink}" font-size="13.5" font-weight="600" text-anchor="middle">${f(g.bboxW,0)}</text></g>
+    <!-- overall height left -->
+    <line x1="${leftX.toFixed(1)}" y1="${topY.toFixed(1)}" x2="${(leftX-50).toFixed(1)}" y2="${topY.toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <line x1="${leftX.toFixed(1)}" y1="${botY.toFixed(1)}" x2="${(leftX-50).toFixed(1)}" y2="${botY.toFixed(1)}" stroke="${dim}" stroke-width=".7" opacity=".55"/>
+    <line x1="${(leftX-44).toFixed(1)}" y1="${topY.toFixed(1)}" x2="${(leftX-44).toFixed(1)}" y2="${botY.toFixed(1)}" stroke="${dim}" stroke-width="1.3" marker-start="url(#arT)" marker-end="url(#arT)"/>
+    <g transform="translate(${(leftX-44).toFixed(1)} ${cy}) rotate(-90)"><rect x="-44" y="-10" width="88" height="20" rx="5" fill="#0e2a44"/><text x="0" y="4.5" fill="${ink}" font-size="13.5" font-weight="600" text-anchor="middle">${f(g.bboxH,0)}</text></g>
+    <text x="${(W-22).toFixed(1)}" y="${(H-18).toFixed(1)}" fill="#5f86a6" font-size="12" text-anchor="end">medence (víz)  ·  homok  ·  keret (léc)</text>
+    </svg>`;
+  }
+
+  // ---------- CORNER DETAIL (schematic, always legible) ----------
+  buildCorner(g){
+    const W=520,H=440,pad=80;
+    const f=this.fmt.bind(this);
+    const th=g.interiorDeg*Math.PI/180;          // interior angle
+    const half=th/2;
+    const Tpx=46, L=168;
+    const d=Tpx/Math.sin(half);                  // miter-line length (outer->inner corner)
+    const dirA=(90-g.interiorDeg/2)*Math.PI/180;  // board A direction (down-right)
+    const dirB=(90+g.interiorDeg/2)*Math.PI/180;  // board B direction (down-left)
+    const uA=[Math.cos(dirA),Math.sin(dirA)], uB=[Math.cos(dirB),Math.sin(dirB)];
+    const perpA=[-uA[1],uA[0]];                   // square-cut reference (down-left)
+    const O=[0,0], I=[0,d];
+    const add=(p,u,k)=>[p[0]+u[0]*k,p[1]+u[1]*k];
+    const AoF=add(O,uA,L), AiF=add(I,uA,L), BoF=add(O,uB,L), BiF=add(I,uB,L);
+    const refEnd=add(O,perpA,70);
+    const all=[O,I,AoF,AiF,BoF,BiF,refEnd];
+    const ft=this.fit(all,W,H,pad);
+    const S=(p)=>[ft.tx(p[0]),ft.ty(p[1])];
+    const sO=S(O),sI=S(I),sAoF=S(AoF),sAiF=S(AiF),sBoF=S(BoF),sBiF=S(BiF),sRef=S(refEnd);
+    const poly=(...ps)=>ps.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    // miter arc at O: between square-cut ref and miter line (O->I)
+    const angRef=Math.atan2(sRef[1]-sO[1],sRef[0]-sO[0]);
+    const angMit=Math.atan2(sI[1]-sO[1],sI[0]-sO[0]);
+    const r=34;
+    const arc=(cx,cy,a1,a2)=>{const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);let dd=a2-a1;while(dd<=-Math.PI)dd+=2*Math.PI;while(dd>Math.PI)dd-=2*Math.PI;return{d:`M${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${Math.abs(dd)>Math.PI?1:0} ${dd>0?1:0} ${x2.toFixed(1)} ${y2.toFixed(1)}`,mid:a1+dd/2};};
+    const mA=arc(sO[0],sO[1],angRef,angMit);
+    // interior arc at I between uA and uB (through sand side / down)
+    const iA=Math.atan2((S(add(I,uA,40))[1]-sI[1]),(S(add(I,uA,40))[0]-sI[0]));
+    const iB=Math.atan2((S(add(I,uB,40))[1]-sI[1]),(S(add(I,uB,40))[0]-sI[0]));
+    const rI=30;
+    let ddI=iB-iA;while(ddI<=-Math.PI)ddI+=2*Math.PI;while(ddI>Math.PI)ddI-=2*Math.PI;
+    const iArcD=`M${(sI[0]+rI*Math.cos(iA)).toFixed(1)} ${(sI[1]+rI*Math.sin(iA)).toFixed(1)} A ${rI} ${rI} 0 ${Math.abs(ddI)>Math.PI?1:0} ${ddI>0?1:0} ${(sI[0]+rI*Math.cos(iB)).toFixed(1)} ${(sI[1]+rI*Math.sin(iB)).toFixed(1)}`;
+    const iMid=iA+ddI/2;
+    // thickness dim near board A far end (perp across board)
+    const tA=[(sAoF[0]+sAiF[0])/2,(sAoF[1]+sAiF[1])/2];
+    return `<svg viewBox="0 0 ${W} ${H}" font-family="'IBM Plex Mono',monospace">
+    <rect width="${W}" height="${H}" rx="10" fill="#fbf7ee"/>
+    <text x="20" y="28" fill="#9a8a66" font-size="12.5" letter-spacing="1.1">SAROK FELÜLNÉZET · A KÉT LÉC GÉRBE ILLESZTVE</text>
+    <polygon points="${poly(sO,sBoF,sBiF,sI)}" fill="#b98a4e" stroke="#5b4a2e" stroke-width="1.8"/>
+    <polygon points="${poly(sO,sAoF,sAiF,sI)}" fill="#caa15f" stroke="#5b4a2e" stroke-width="1.8"/>
+    <line x1="${sO[0].toFixed(1)}" y1="${sO[1].toFixed(1)}" x2="${sI[0].toFixed(1)}" y2="${sI[1].toFixed(1)}" stroke="#c0392b" stroke-width="2.6"/>
+    <line x1="${sO[0].toFixed(1)}" y1="${sO[1].toFixed(1)}" x2="${sRef[0].toFixed(1)}" y2="${sRef[1].toFixed(1)}" stroke="#33506a" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <path d="${mA.d}" fill="none" stroke="#c0392b" stroke-width="2"/>
+    <text x="${(sO[0]+(r+15)*Math.cos(mA.mid)).toFixed(1)}" y="${(sO[1]+(r+15)*Math.sin(mA.mid)+4).toFixed(1)}" fill="#c0392b" font-size="15" font-weight="600" text-anchor="middle">${f(g.miterDeg,1)}°</text>
+    <path d="${iArcD}" fill="none" stroke="#2a6f4f" stroke-width="2"/>
+    <text x="${(sI[0]+(rI+18)*Math.cos(iMid)).toFixed(1)}" y="${(sI[1]+(rI+18)*Math.sin(iMid)+4).toFixed(1)}" fill="#2a6f4f" font-size="14" font-weight="600" text-anchor="middle">${f(g.interiorDeg,0)}°</text>
+    <circle cx="${sO[0].toFixed(1)}" cy="${sO[1].toFixed(1)}" r="3.4" fill="#5b4a2e"/>
+    <circle cx="${sI[0].toFixed(1)}" cy="${sI[1].toFixed(1)}" r="3.4" fill="#5b4a2e"/>
+    <line x1="${sAoF[0].toFixed(1)}" y1="${sAoF[1].toFixed(1)}" x2="${sAiF[0].toFixed(1)}" y2="${sAiF[1].toFixed(1)}" stroke="#3a2f1c" stroke-width="1.2"/>
+    <text x="${(tA[0]+14).toFixed(1)}" y="${(tA[1]+4).toFixed(1)}" fill="#3a2f1c" font-size="12">${f(g.t,1)} cm</text>
+    <g transform="translate(20 ${H-66})">
+      <line x1="0" y1="6" x2="26" y2="6" stroke="#c0392b" stroke-width="2.6"/><text x="34" y="10" fill="#5b4a2e" font-size="12">gérvágás éle — beállítás: ${f(g.miterDeg,1)}° (a derékszögtől)</text>
+      <line x1="0" y1="28" x2="26" y2="28" stroke="#33506a" stroke-width="1.4" stroke-dasharray="5 4"/><text x="34" y="32" fill="#5b4a2e" font-size="12">derékszögű (90°) referenciaél</text>
+      <text x="0" y="54" fill="#5b4a2e" font-size="12">a léc magassága: ${f(g.h,0)} cm · belső szög: ${f(g.interiorDeg,0)}°</text>
+    </g>
+    </svg>`;
+  }
+
+  // ---------- CROSS SECTION ----------
+  buildCross(g){
+    const f=this.fmt.bind(this);
+    const wood='#b98a4e',sand='#e1c684',terr='#a9885f',foil='#2e6fa1',felt='#86a08b',liner='#2f7fb0',water='rgba(125,205,235,.5)',pad='#7a5a38',ink='#2a2118';
+    const labels=[
+      {y:78,c:terr,t:'1 · Talaj — tömörített altalaj',lx:520,ly:330},
+      {y:120,c:foil,t:'2 · Fólia / talajtakaró',lx:160,ly:296},
+      {y:162,c:sand,t:'3 · Homok '+f(g.h,0)+' cm — tömörítve',lx:380,ly:272},
+      {y:204,c:felt,t:'4 · Filc / geotextília',lx:380,ly:236},
+      {y:246,c:liner,t:'5 · Medence alja',lx:430,ly:228},
+    ];
+    let lab='';
+    labels.forEach(L=>{
+      lab+=`<line x1="178" y1="${L.y}" x2="${L.lx}" y2="${L.ly}" stroke="#c9bca0" stroke-width="1" stroke-dasharray="3 3"/>`;
+      lab+=`<rect x="18" y="${L.y-12}" width="13" height="13" rx="2.5" fill="${L.c}" stroke="#0002"/>`;
+      lab+=`<text x="38" y="${L.y-1}" fill="#3a3324" font-size="13">${L.t}</text>`;
+    });
+    return `<svg viewBox="0 0 860 470" font-family="'IBM Plex Sans',sans-serif">
+    <rect width="860" height="470" rx="10" fill="#fbf7ee"/>
+    <path d="M180 300 Q 420 292 660 300 T 1060 300 L860 470 L180 470 Z" fill="${terr}"/>
+    <path d="M180 470 L860 470 L860 470 Z" fill="${terr}"/>
+    <rect x="180" y="300" width="680" height="170" fill="${terr}"/>
+    <path d="M198 238 L198 300 L800 300 L800 238" fill="none" stroke="${foil}" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="198" y="242" width="602" height="58" fill="${sand}" stroke="#caa24a"/>
+    <g opacity="0.5" fill="#b8973f"><circle cx="260" cy="270" r="1.5"/><circle cx="340" cy="285" r="1.5"/><circle cx="430" cy="262" r="1.5"/><circle cx="520" cy="284" r="1.5"/><circle cx="610" cy="268" r="1.5"/><circle cx="700" cy="283" r="1.5"/><circle cx="300" cy="290" r="1.5"/><circle cx="560" cy="258" r="1.5"/></g>
+    <rect x="178" y="232" width="22" height="68" rx="2" fill="${wood}" stroke="${ink}" stroke-width="1.4"/>
+    <rect x="800" y="232" width="22" height="68" rx="2" fill="${wood}" stroke="${ink}" stroke-width="1.4"/>
+    <rect x="200" y="232" width="600" height="10" fill="${felt}"/>
+    <rect x="244" y="222" width="500" height="12" rx="5" fill="${liner}"/>
+    <path d="M244 222 L244 96" stroke="${liner}" stroke-width="6" fill="none"/>
+    <path d="M744 222 L744 96" stroke="${liner}" stroke-width="6" fill="none"/>
+    <rect x="247" y="98" width="494" height="124" fill="${water}"/>
+    <rect x="238" y="88" width="14" height="12" rx="3" fill="${liner}"/>
+    <rect x="736" y="88" width="14" height="12" rx="3" fill="${liner}"/>
+    <path d="M744 112 L774 220" stroke="#34506a" stroke-width="7" stroke-linecap="round"/>
+    <rect x="754" y="222" width="42" height="11" rx="2" fill="${pad}" stroke="${ink}" stroke-width="1"/>
+    <text x="786" y="150" fill="#34506a" font-size="12.5" text-anchor="start">tartóláb</text>
+    <text x="775" y="250" fill="#5b4a2e" font-size="12" text-anchor="middle">alátét deszka</text>
+    <!-- height dim -->
+    <line x1="150" y1="242" x2="150" y2="300" stroke="#c0392b" stroke-width="1.4" marker-start="url(#arC)" marker-end="url(#arC)"/>
+    <defs><marker id="arC" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto-start-reverse"><path d="M0 0 L7 3 L0 6 Z" fill="#c0392b"/></marker></defs>
+    <text x="142" y="275" fill="#c0392b" font-size="13" font-weight="600" text-anchor="end">${f(g.h,0)} cm</text>
+    <text x="494" y="160" fill="#2f6f93" font-size="14" font-weight="600" text-anchor="middle" opacity=".85">VÍZ</text>
+    ${lab}
+    </svg>`;
+  }
+
+  renderVals(){
+    const g=this.geom();
+    const f=this.fmt.bind(this);
+    const sh=this.shapes();
+    const shapeLabel=(sh.find(x=>x.key===this.state.shape)||{label:'Nyolcszög'}).label;
+
+    // materials
+    const boardTotalM=(g.n*g.sOuter)/100;
+    const board3m=Math.ceil((g.n*g.sOuter)/300);
+    const sandVol=(g.innerArea/10000)*(g.h/100);
+    const sandLoose=sandVol*1.2;
+    const sandKg=sandLoose*1500;
+    const sandBags=Math.ceil(sandKg/25);
+    const foilArea=((g.innerArea/10000)+(g.innerPerim/100)*(g.h/100))*1.15;
+    const feltR=g.R+10;
+    const feltArea=(Math.PI*feltR*feltR/10000)*1.1;
+    const legs=this.clamp(this.state.numLegs,4,40);
+    const screws=g.n*3;
+
+    const icon=(inner,col)=>React.createElement('div',{style:{width:'22px',height:'22px',flex:'0 0 auto'},dangerouslySetInnerHTML:{__html:`<svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`}});
+    const card=(col)=>`background:#fff;border:1px solid #e6ddc9;border-top:4px solid ${col};border-radius:14px;padding:16px 17px;box-shadow:0 6px 18px rgba(40,30,10,.05)`;
+
+    const results=[
+      {name:'Keretléc',value:f(boardTotalM,1),unit:'m',sub:`${g.n} db × ${f(g.sOuter,1)} cm (gérvágva) · kb. ${board3m} db 3 m-es léc`,cardStyle:card('#b07a2e'),iconEl:icon('<rect x="3" y="8" width="16" height="6" rx="1"/><path d="M7 8v6M11 8v6M15 8v6"/>','#b07a2e')},
+      {name:'Homok',value:f(sandVol,2),unit:'m³',sub:`≈ ${f(sandKg,0)} kg · kb. ${sandBags} db 25 kg-os zsák (tömörítve)`,cardStyle:card('#c4892f'),iconEl:icon('<path d="M3 16h16M5 16c1-4 3-6 6-6s5 2 6 6"/><circle cx="9" cy="12" r="0.6" fill="#c4892f"/><circle cx="13" cy="13" r="0.6" fill="#c4892f"/>','#c4892f')},
+      {name:'Talajfólia',value:f(foilArea,1),unit:'m²',sub:'a keret aljára és oldalfalára, +15% átfedéssel',cardStyle:card('#15607a'),iconEl:icon('<rect x="3" y="4" width="16" height="14" rx="1"/><path d="M3 9h16M8 4v14"/>','#15607a')},
+      {name:'Filc / geotextília',value:f(feltArea,1),unit:'m²',sub:'a tömörített homokra, a medence alá',cardStyle:card('#2e8b6b'),iconEl:icon('<circle cx="11" cy="11" r="7.5"/><path d="M11 3.5v15M3.5 11h15"/>','#2e8b6b')},
+      {name:'Alátét deszka',value:f(legs,0),unit:'db',sub:'20×20 cm-es lapok a tartólábak alá',cardStyle:card('#7a5a38'),iconEl:icon('<rect x="4" y="4" width="14" height="14" rx="1"/>','#7a5a38')},
+      {name:'Cövek + rögzítés',value:f(g.n,0),unit:'db cövek',sub:`+ ${screws} db csavar / sarokvas a sarkokhoz`,cardStyle:card('#4a5a68'),iconEl:icon('<path d="M11 3v12M7 7l4-4 4 4M8 18h6"/>','#4a5a68')},
+    ];
+
+    const specs=[
+      {label:'Oldalak száma',value:`${g.n} db`},
+      {label:'Egy oldal (belső)',value:`${f(g.sInner,1)} cm`},
+      {label:'Léc darabhossz (gérrel)',value:`${f(g.sOuter,1)} cm`},
+      {label:'Gérvágás szöge',value:`${f(g.miterDeg,1)}°`},
+      {label:'Belső szög',value:`${f(g.interiorDeg,0)}°`},
+      {label:'Belső laptól-lapig',value:`${f(2*g.aIn,0)} cm`},
+      {label:'Külső befoglaló',value:`${f(g.bboxW,0)} × ${f(g.bboxH,0)} cm`},
+      {label:'Keret belső területe',value:`${f(g.innerArea/10000,2)} m²`},
+    ];
+
+    const shapeOptions=sh.map(o=>{
+      const active=o.key===this.state.shape;
+      const col=active?'#15607a':'#9aa2ad';
+      const pts=[];for(let k=0;k<o.n;k++){const a=(-90-180/o.n+k*360/o.n)*Math.PI/180;pts.push((11+8*Math.cos(a)).toFixed(1)+','+(11+8*Math.sin(a)).toFixed(1));}
+      return {
+        key:o.key,label:o.label,
+        onClick:()=>this.setState({shape:o.key}),
+        style:`display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 6px;border-radius:11px;cursor:pointer;border:1.5px solid ${active?'#15607a':'#e0d7c2'};background:${active?'#eaf3f7':'#fff'};color:${active?'#15607a':'#5d6b78'};font-family:inherit;transition:all .12s`,
+        iconEl:React.createElement('div',{style:{width:'22px',height:'22px'},dangerouslySetInnerHTML:{__html:`<svg viewBox="0 0 22 22" width="22" height="22"><polygon points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`}}),
+      };
+    });
+
+    return {
+      poolDiameter:this.state.poolDiameter, margin:this.state.margin, frameHeight:this.state.frameHeight,
+      boardThickness:this.state.boardThickness, numLegs:this.state.numLegs,
+      shapeLabel,
+      onDiameter:(e)=>this.setState({poolDiameter:this.num(e)}),
+      onMargin:(e)=>this.setState({margin:this.num(e)}),
+      onHeight:(e)=>this.setState({frameHeight:this.num(e)}),
+      onThickness:(e)=>this.setState({boardThickness:this.num(e)}),
+      onLegs:(e)=>this.setState({numLegs:Math.round(this.num(e))}),
+      shapeOptions, results, specs,
+      topView:this.el(this.buildTop(g),'tv'+g.n),
+      cornerView:this.el(this.buildCorner(g),'cv'+g.n),
+      crossView:this.el(this.buildCross(g),'xv'+g.n),
+      frameSizeTxt:`${f(g.bboxW,0)} × ${f(g.bboxH,0)} cm`,
+      frameAreaTxt:`${f(g.innerArea/10000,2)} m²`,
+      nTxt:`${g.n}`, sOuterTxt:f(g.sOuter,1), miterTxt:`${f(g.miterDeg,1)}°`,
+      sandVolTxt:f(sandVol,2), padTxt:'20×20 cm-es',
+    };
+  }
+}
+</script>
+</body>
+</html>

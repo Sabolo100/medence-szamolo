@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medence-alap tervező</title>
+  <meta name="description" content="Interaktív medence-alap kalkulátor homokágyas fakerethez, anyagszükséglettel és műszaki rajzokkal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34">
+          <polygon points="17,3 27,7.1 31,17 27,26.9 17,31 7,26.9 3,17 7,7.1" fill="none" stroke="#86d2ff" stroke-width="1.6"/>
+          <circle cx="17" cy="17" r="8.4" fill="none" stroke="#ffd083" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="title-block">
+        <h1>Medence-alap tervező</h1>
+        <p>Sík, homokágyas keret méretezése kerti medencéhez — anyagszükséglet, műszaki rajz és építési útmutató</p>
+      </div>
+      <div class="status-pills" aria-label="Aktuális beállítások">
+        <div class="status-pill">
+          <div>Medence</div>
+          <strong id="pool-pill">Ø 310 cm</strong>
+        </div>
+        <div class="status-pill">
+          <div>Keret forma</div>
+          <strong id="shape-pill">Nyolcszög</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-grid">
+      <aside class="controls-panel" aria-label="Paraméterek">
+        <div class="section-title section-title-teal">
+          <span></span>
+          <h2>Paraméterek</h2>
+        </div>
+
+        <label class="field-label">Keret alakja</label>
+        <div class="shape-grid" id="shape-options"></div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="poolDiameterNumber">Medence átmérője (Ø)</label>
+            <div class="number-field">
+              <input id="poolDiameterNumber" type="number" min="120" max="600" step="2" inputmode="decimal">
+              <span>cm</span>
+            </div>
+          </div>
+          <input id="poolDiameterRange" type="range" min="120" max="600" step="2">
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="marginNumber">Ráhagyás körben</label>
+            <div class="number-field">
+              <input id="marginNumber" type="number" min="0" max="80" step="1" inputmode="decimal">
+              <span>cm</span>
+            </div>
+          </div>
+          <input id="marginRange" type="range" min="0" max="80" step="1">
+          <p>A medence pereme és a keret belső éle közötti legkisebb távolság.</p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="frameHeightNumber">Keret magassága (homokréteg)</label>
+            <div class="number-field">
+              <input id="frameHeightNumber" type="number" min="3" max="20" step="1" inputmode="decimal">
+              <span>cm</span>
+            </div>
+          </div>
+          <input id="frameHeightRange" type="range" min="3" max="20" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="numLegsNumber">Tartólábak száma</label>
+            <div class="number-field">
+              <input id="numLegsNumber" type="number" min="6" max="28" step="1" inputmode="numeric">
+              <span>db</span>
+            </div>
+          </div>
+          <input id="numLegsRange" type="range" min="6" max="28" step="1">
+        </div>
+
+        <details class="advanced">
+          <summary>⚙︎ Haladó — léc vastagsága</summary>
+          <div class="control-group">
+            <div class="control-head">
+              <label for="boardThicknessNumber">Léc vastagsága</label>
+              <div class="number-field">
+                <input id="boardThicknessNumber" type="number" min="1.5" max="6" step="0.5" inputmode="decimal">
+                <span>cm</span>
+              </div>
+            </div>
+            <input id="boardThicknessRange" type="range" min="1.5" max="6" step="0.5">
+          </div>
+        </details>
+      </aside>
+
+      <main class="results-column">
+        <section>
+          <div class="results-head">
+            <h2>Anyagszükséglet</h2>
+            <div class="measure-pills">
+              <span>Keret: <strong id="frame-size">0 × 0 cm</strong></span>
+              <span>Alap: <strong id="frame-area">0 m²</strong></span>
+            </div>
+          </div>
+          <div class="material-grid" id="material-results"></div>
+        </section>
+
+        <section class="drawing-card">
+          <div class="card-head">
+            <span class="bar bar-navy"></span>
+            <h2>Felülnézeti műszaki rajz</h2>
+          </div>
+          <div class="svg-wrap" id="top-view" aria-label="Felülnézeti műszaki rajz"></div>
+          <div class="spec-grid" id="specs"></div>
+        </section>
+
+        <div class="detail-grid">
+          <section class="drawing-card">
+            <div class="card-head">
+              <span class="bar bar-gold"></span>
+              <h2>Sarokrészlet — gérvágás</h2>
+            </div>
+            <div class="svg-wrap padded" id="corner-view" aria-label="Sarokrészlet"></div>
+          </section>
+          <section class="drawing-card">
+            <div class="card-head">
+              <span class="bar bar-green"></span>
+              <h2>Rétegrend — keresztmetszet</h2>
+            </div>
+            <div class="svg-wrap padded" id="cross-view" aria-label="Keresztmetszet"></div>
+          </section>
+        </div>
+
+        <section class="guide-card">
+          <div class="section-title section-title-teal">
+            <span></span>
+            <h2>Építési útmutató — lépésről lépésre</h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <span>01</span>
+              <div>
+                <h3>Terület kijelölése</h3>
+                <p>Mérd ki a <b id="step-frame-size">0 × 0 cm</b> helyigényt, tisztítsd meg a fűtől, gyökerektől, kövektől, majd durván egyengesd el a talajt. A felület legyen közel sík.</p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <h3>Lécek méretre vágása</h3>
+                <p>Vágj <b id="step-n">8 db</b> lécet, egyenként <b><span id="step-side">0</span> cm</b> hosszan. A végeket vágd <b id="step-miter">22,5°</b> gérszögben (lásd a Sarokrészlet ábrát) — így az elemek pontosan záródnak.</p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <h3>Keret összeállítása</h3>
+                <p>Illeszd össze a gérvágott végeket <span id="step-shape">Nyolcszög</span> alakzattá, és rögzítsd a sarkokat kívülről csavarral vagy sarokvassal. Ellenőrizd a szimmetriát átlóméréssel.</p>
+              </div>
+            </li>
+            <li>
+              <span>04</span>
+              <div>
+                <h3>Vízszintezés</h3>
+                <p>Helyezd a keretet a helyére, és állítsd <b>pontosan vízszintbe</b> (vízmérték vagy forgólézer). Kívülről verj le cövekeket a keret mellé, hogy ne mozduljon el.</p>
+              </div>
+            </li>
+            <li>
+              <span>05</span>
+              <div>
+                <h3>Fólia bélelés</h3>
+                <p>Terítsd ki a talajfóliát a keret aljára, és hajtsd fel az oldalfalakra. A keret pereme alá is érjen ki, hogy a homok ne mosódjon, ne folyjon ki alulról.</p>
+              </div>
+            </li>
+            <li>
+              <span>06</span>
+              <div>
+                <h3>Homok behordása</h3>
+                <p>Töltsd be a <b>~<span id="step-sand">0,00</span> m³</b> homokot, és terítsd el egyenletesen a keret teljes belsejében.</p>
+              </div>
+            </li>
+            <li>
+              <span>07</span>
+              <div>
+                <h3>Tömörítés és lehúzás</h3>
+                <p>Locsold be a homokot, majd tömörítsd (lapvibrátor vagy kézi döngölő). Egy egyenes léccel a keret felső éléhez húzd le tökéletesen síkra.</p>
+              </div>
+            </li>
+            <li>
+              <span>08</span>
+              <div>
+                <h3>Vízszint ellenőrzése</h3>
+                <p>A tömörített homok teteje legyen tükörsima és vízszintes — ez a legfontosabb lépés a medence stabilitásához.</p>
+              </div>
+            </li>
+            <li>
+              <span>09</span>
+              <div>
+                <h3>Filc terítése</h3>
+                <p>Fektesd a filcet / geotextíliát a tömörített homokra, a medence teljes alapterületére — ez védi a medence alját.</p>
+              </div>
+            </li>
+            <li>
+              <span>10</span>
+              <div>
+                <h3>Medence és lábak</h3>
+                <p>Teregesd ki a medencét, a <b id="step-legs">16 tartóláb</b> alá tegyél <b>20×20 cm-es</b> deszka alátéteket (hogy ne süppedjenek be), majd kezdd a fokozatos feltöltést, közben igazítva.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="assumptions">
+          <div class="section-title section-title-gold">
+            <span></span>
+            <h2>Számítási feltételezések</h2>
+          </div>
+          <div class="assumption-grid">
+            <div><b>Homok</b><br>Tömörített térfogat × 1,2 (lazulás) ≈ kb. 1500 kg/m³. A keret a teljes magasságig homokkal töltve.</div>
+            <div><b>Léc</b><br>Külső oldalhossz a gérvágáshoz, a megadott lécvastagsággal. Ajánlott 3 m-es szálakból kiszabni.</div>
+            <div><b>Fólia</b><br>Keret alapterülete + oldalfalak, +15% átfedés/hulladék. Erős talajtakaró / építési fólia.</div>
+            <div><b>Filc</b><br>A medence alapterülete +10 cm sugarú ráhagyás, +10% hulladék.</div>
+            <div><b>Ráhagyás</b><br>A keret belső éle mindenhol legalább ennyivel nagyobb a medencénél (az oldalak közepén mérve).</div>
+            <div><b>Megjegyzés</b><br>A számok tervezési becslések — vásárláskor számolj kb. 10% tartalékkal.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>Medence-alap tervező · minden méret cm-ben · a rajzok a megadott paraméterek alapján élőben frissülnek</footer>
+  </div>
+
+  <script src="app.js?v=20260614"></script>
+</body>
+</html>
